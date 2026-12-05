@@ -1,4 +1,4 @@
-name: Android APK Build
+name: ChannelEditor Android Build
 
 on:
   push:
@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout source
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Set up JDK 17
@@ -22,17 +22,22 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Gradle 8.7
+      - name: Extract project ZIP
+        run: |
+          unzip -q ChannelEditor_AndroidProject.zip -d source
+          test -f source/ChannelEditor/settings.gradle.kts
+
+      - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
 
       - name: Build Debug APK
-        run: gradle --no-daemon assembleDebug
+        run: gradle -p source/ChannelEditor --no-daemon assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: ChannelEditor-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: source/ChannelEditor/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
